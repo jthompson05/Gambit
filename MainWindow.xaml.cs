@@ -147,7 +147,7 @@ public sealed partial class MainWindow : Window
     public CoreWebView2? Core => _core;
 
     /// <summary>
-    /// "Edge touchpad scrolling": the page runs in windowed WebView2 inside a child window kept
+    /// The page runs in windowed WebView2, for Edge's touchpad glide and pinch-zoom, inside a child window kept
     /// over the content area (see WebWindow for why, and for how it gets input inside WinUI).
     /// </summary>
     private async Task TryCreateWebWindowAsync(CoreWebView2Environment environment)
@@ -513,14 +513,12 @@ public sealed partial class MainWindow : Window
 #endif
             var environment = await CoreWebView2Environment.CreateWithOptionsAsync(null, AppPaths.WebViewData, options);
 
-            if (Settings.Current.NativeTouchpad)
-            {
-                await TryCreateWebWindowAsync(environment);
-            }
+            await TryCreateWebWindowAsync(environment);
             if (_core is null)
             {
-                // WinUI's WebView2 control (visual hosting): touchpad arrives as plain wheel
-                // events, so no glide, but it always gets input.
+                // Fallback if the page's own window couldn't be made: WinUI's WebView2 control
+                // (visual hosting). The touchpad arrives as plain wheel events, so no glide, but
+                // it always gets input.
                 Web.Visibility = Visibility.Visible;
                 await Web.EnsureCoreWebView2Async(environment);
                 _core = Web.CoreWebView2;
@@ -529,7 +527,11 @@ public sealed partial class MainWindow : Window
 
             var core = _core;
             var settings = core.Settings;
-            settings.AreDevToolsEnabled = Settings.Current.DeveloperTools;   // Settings › Advanced
+#if DEBUG
+            settings.AreDevToolsEnabled = true;    // F12 and Inspect, in development builds only
+#else
+            settings.AreDevToolsEnabled = false;
+#endif
             settings.IsStatusBarEnabled = false;
             settings.IsPasswordAutosaveEnabled = false;
             settings.IsGeneralAutofillEnabled = true;
@@ -737,11 +739,11 @@ public sealed partial class MainWindow : Window
             Add("Copy link to this page", "\uE71B", CopyLink, Shortcuts.TextFor("copyLink"));
             Add("Open in your browser", "\uE774", OpenInBrowser, Shortcuts.TextFor("openExternal"));
         }
-        if (Settings.Current.DeveloperTools)   // Settings › Advanced
-        {
-            Separator();
-            AddBrowser("inspectElement", "Inspect", "\uEC7A", "Ctrl+Shift+I");
-        }
+#if DEBUG
+        // Inspect, in development builds only
+        Separator();
+        AddBrowser("inspectElement", "Inspect", "\uEC7A", "Ctrl+Shift+I");
+#endif
 
         // Edge runs its command, if one was picked, once the menu is gone.
         menu.Closed += (_, _) => deferral.Complete();
@@ -1660,7 +1662,6 @@ public sealed partial class MainWindow : Window
         switch (name)
         {
             case "Theme": ApplyTheme(); break;
-            case "DeveloperTools": if (_core is not null) _core.Settings.AreDevToolsEnabled = Settings.Current.DeveloperTools; break;
             case "Backdrop": ApplyBackdrop(); break;
             case "CloseToTray": ApplyTray(); break;
             case "BlockAds":

@@ -84,15 +84,6 @@
                 <ToggleSwitch x:Name="HideMenuToggle" AutomationProperties.Name="Hide Chess.com's menu" Toggled="HideMenuToggle_Toggled" />
             </toolkit:SettingsCard>
 
-            <toolkit:SettingsCard
-                Description="Hosts the page the way Edge does, so the touchpad glides and pinch-zooms like Edge. Turn off if the page stops responding. Takes effect when Gambit restarts."
-                Header="Edge touchpad scrolling (experimental)">
-                <toolkit:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE962;" />
-                </toolkit:SettingsCard.HeaderIcon>
-                <ToggleSwitch x:Name="NativeTouchpadToggle" AutomationProperties.Name="Edge touchpad scrolling" Toggled="NativeTouchpadToggle_Toggled" />
-            </toolkit:SettingsCard>
-
             <!-- Window -->
             <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="Window" />
             <toolkit:SettingsCard x:Name="TrayCard" Header="Keep running when the window is closed">
@@ -185,17 +176,6 @@
                 </toolkit:SettingsCard.HeaderIcon>
             </toolkit:SettingsCard>
 
-            <!-- Advanced -->
-            <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="Advanced" />
-            <toolkit:SettingsCard
-                Description="Adds Inspect to the page's right-click menu, and F12 opens Edge's developer tools."
-                Header="Developer tools">
-                <toolkit:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xEC7A;" />
-                </toolkit:SettingsCard.HeaderIcon>
-                <ToggleSwitch x:Name="DevToolsToggle" AutomationProperties.Name="Developer tools" Toggled="DevToolsToggle_Toggled" />
-            </toolkit:SettingsCard>
-
             <!-- About -->
             <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="About" />
             <toolkit:SettingsExpander x:Name="AboutExpander" Header="Gambit">
@@ -203,6 +183,15 @@
                     <ImageIcon Source="ms-appx:///Assets/Gambit-64.png" />
                 </toolkit:SettingsExpander.HeaderIcon>
                 <toolkit:SettingsExpander.Items>
+                    <toolkit:SettingsCard
+                        Click="SourceCode_Click"
+                        Description="Report a problem, suggest a feature, or see what's new."
+                        Header="Gambit on GitHub"
+                        IsClickEnabled="True">
+                        <toolkit:SettingsCard.ActionIcon>
+                            <FontIcon Glyph="&#xE8A7;" />
+                        </toolkit:SettingsCard.ActionIcon>
+                    </toolkit:SettingsCard>
                     <toolkit:SettingsCard x:Name="DataFolderCard" Header="Data folder">
                         <Button Click="OpenDataFolder_Click" Content="Open folder" />
                     </toolkit:SettingsCard>

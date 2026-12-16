@@ -31,8 +31,6 @@ public sealed partial class SettingsPage : Page
         Select(BackdropBox, s.Backdrop);
         HideMenuToggle.IsOn = s.HideSiteMenu;
         FluentThemeToggle.IsOn = s.FluentSiteTheme;
-        NativeTouchpadToggle.IsOn = s.NativeTouchpad;
-        DevToolsToggle.IsOn = s.DeveloperTools;
         TrayToggle.IsOn = s.CloseToTray;
         RestoreToggle.IsOn = s.RestoreLastPage;
         AlertsToggle.IsOn = s.MoveAlerts;
@@ -140,13 +138,6 @@ public sealed partial class SettingsPage : Page
         Settings.Update("Backdrop", s => s.Backdrop = backdrop);
     }
 
-    private void NativeTouchpadToggle_Toggled(object sender, RoutedEventArgs e)
-    {
-        if (_loading) return;
-        Settings.Update("NativeTouchpad", s => s.NativeTouchpad = NativeTouchpadToggle.IsOn);
-        Toast("", "Restart Gambit to switch how the page is hosted");
-    }
-
     private void FluentThemeToggle_Toggled(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
@@ -157,12 +148,6 @@ public sealed partial class SettingsPage : Page
     {
         if (_loading) return;
         Settings.Update("HideSiteMenu", s => s.HideSiteMenu = HideMenuToggle.IsOn);
-    }
-
-    private void DevToolsToggle_Toggled(object sender, RoutedEventArgs e)
-    {
-        if (_loading) return;
-        Settings.Update("DeveloperTools", s => s.DeveloperTools = DevToolsToggle.IsOn);
     }
 
     private void TrayToggle_Toggled(object sender, RoutedEventArgs e)
@@ -329,6 +314,9 @@ public sealed partial class SettingsPage : Page
     // ───────────── Keyboard and about ─────────────
 
     private void ShortcutsCard_Click(object sender, RoutedEventArgs e) => Window?.Execute("shortcuts");
+
+    private void SourceCode_Click(object sender, RoutedEventArgs e) =>
+        _ = Launcher.LaunchUriAsync(new Uri(AppPaths.ProjectUrl));
 
     private void OpenDataFolder_Click(object sender, RoutedEventArgs e)
     {

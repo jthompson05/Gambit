@@ -196,9 +196,9 @@
                             <Button Click="Reload_Click" Content="Try again" />
                         </InfoBar.ActionButton>
                     </InfoBar>
-                    <!-- Used when "Edge touchpad scrolling" is off: WinUI's own WebView2 control. -->
+                    <!-- Fallback only, if the page's own window can't be made: WinUI's WebView2 control. -->
                     <WebView2 x:Name="Web" Grid.Row="1" />
-                    <!-- Otherwise the page lives in a child window (WebWindow) kept over this spot. -->
+                    <!-- The page lives in a child window (WebWindow) kept over this spot. -->
                     <Border x:Name="WebSlot" Grid.Row="1" />
                 </Grid>
 

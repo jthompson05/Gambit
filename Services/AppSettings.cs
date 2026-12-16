@@ -4,14 +4,35 @@ namespace Gambit.Services;
 
 public static class AppPaths
 {
+    public const string ProjectUrl = "https://github.com/jthompson05/Gambit";
+
     public static string Root { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Gambit");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Gambit" + Profile.Suffix);
 
     public static string WebViewData => Path.Combine(Root, "WebView2");
     public static string Extensions => Path.Combine(Root, "Extensions");
     public static string SettingsFile => Path.Combine(Root, "settings.json");
     public static string LogFile => Path.Combine(Root, "gambit.log");
     public static string Asset(string name) => Path.Combine(AppContext.BaseDirectory, "Assets", name);
+}
+
+/// <summary>
+/// Debug builds only: set GAMBIT_PROFILE (letters and digits) to run a second, separate copy
+/// with its own sign-in and settings (%LOCALAPPDATA%\Gambit-name), for example to test or take
+/// screenshots signed out while your everyday copy stays open. Release builds ignore it.
+/// </summary>
+public static class Profile
+{
+    public static string Suffix { get; } = Read();
+
+    private static string Read()
+    {
+#if DEBUG
+        var name = Environment.GetEnvironmentVariable("GAMBIT_PROFILE");
+        if (!string.IsNullOrEmpty(name) && name.All(char.IsAsciiLetterOrDigit)) return "-" + name;
+#endif
+        return "";
+    }
 }
 
 public sealed class WindowPlacement
@@ -32,7 +53,6 @@ public sealed class AppSettings
     public string Backdrop { get; set; } = "Mica";     // Mica | MicaAlt | Acrylic
     public bool HideSiteMenu { get; set; } = true;     // hide chess.com's own sidebar
     public bool FluentSiteTheme { get; set; } = true;  // restyle chess.com in Fluent, light or dark
-    public bool NativeTouchpad { get; set; } = true;   // page in a child window (WebWindow): Edge's touchpad glide and pinch-zoom
 
     // Window
     public bool CloseToTray { get; set; }
@@ -49,9 +69,6 @@ public sealed class AppSettings
     // Ad blocking
     public bool BlockAds { get; set; } = true;
     public bool UseUBlockLite { get; set; } = true;
-
-    // Advanced
-    public bool DeveloperTools { get; set; }           // Inspect in the page's menu, F12 for Edge's developer tools
 }
 
 /// <summary>Loads and saves settings as JSON in %LOCALAPPDATA%\Gambit.</summary>

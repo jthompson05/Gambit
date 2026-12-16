@@ -36,7 +36,7 @@ public static class Program
 
     private static bool RedirectToRunningInstance()
     {
-        var mainInstance = AppInstance.FindOrRegisterForKey(InstanceKey);
+        var mainInstance = AppInstance.FindOrRegisterForKey(InstanceKey + Services.Profile.Suffix);
         if (mainInstance.IsCurrent)
         {
             mainInstance.Activated += (_, e) => App.Instance?.OnRedirectedActivation(e);
