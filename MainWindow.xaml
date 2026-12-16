@@ -1,0 +1,256 @@
+<Window
+    x:Class="Gambit.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Gambit"
+    Title="Gambit">
+
+    <!--
+        No title bar: a sidebar that runs the full height of the window, and the page beside it,
+        edge to edge. Everything else lives in the sidebar: back, search, the pages, and at the
+        bottom the mini player, account, More and Settings. The window buttons float over the
+        page's top-right corner; the sidebar's empty stretch drags the window (UpdateDragRegions).
+    -->
+    <Grid x:Name="RootGrid" KeyboardAcceleratorPlacementMode="Hidden">
+        <NavigationView
+            x:Name="Nav"
+            BackRequested="Nav_BackRequested"
+            IsBackButtonVisible="Visible"
+            IsPaneOpen="False"
+            IsPaneToggleButtonVisible="True"
+            IsSettingsVisible="True"
+            IsTitleBarAutoPaddingEnabled="False"
+            ItemInvoked="Nav_ItemInvoked"
+            OpenPaneLength="248"
+            PaneDisplayMode="Left">
+
+            <NavigationView.Resources>
+                <ResourceDictionary>
+                    <!-- The sidebar's slide, with a gentler curve than WinUI's (see the file) -->
+                    <ResourceDictionary.MergedDictionaries>
+                        <ResourceDictionary Source="ms-appx:///Styles/SidebarSplitView.xaml" />
+                    </ResourceDictionary.MergedDictionaries>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Default">
+                            <!-- The sidebar a shade darker than the page's surroundings, as in Clock -->
+                            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#33000000" />
+                            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#33000000" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#0C000000" />
+                            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#0C000000" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="HighContrast" />
+                    </ResourceDictionary.ThemeDictionaries>
+                    <!-- No card around the content: no border, no rounded corner, no fill of its own -->
+                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                    <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
+                    <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+                    <Thickness x:Key="NavigationViewContentMargin">0</Thickness>
+                </ResourceDictionary>
+            </NavigationView.Resources>
+
+            <!-- Find a player: a search button in the narrow sidebar, a box when it's expanded -->
+            <NavigationView.AutoSuggestBox>
+                <AutoSuggestBox
+                    x:Name="PlayerSearch"
+                    AutomationProperties.Name="Find a player"
+                    PlaceholderText="Find a player"
+                    QueryIcon="Find"
+                    UpdateTextOnSelect="False"
+                    TextChanged="PlayerSearch_TextChanged"
+                    SuggestionChosen="PlayerSearch_SuggestionChosen"
+                    QuerySubmitted="PlayerSearch_QuerySubmitted">
+                    <AutoSuggestBox.ItemTemplate>
+                        <DataTemplate x:DataType="local:PlayerSuggestion">
+                            <Grid Padding="0,6" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid Width="32" Height="32">
+                                    <PersonPicture
+                                        Width="32" Height="32"
+                                        DisplayName="{x:Bind Username}"
+                                        ProfilePicture="{x:Bind Avatar}"
+                                        Visibility="{x:Bind ShowAvatar}" />
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="{x:Bind Glyph}"
+                                        Visibility="{x:Bind ShowGlyph}" />
+                                </Grid>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Primary}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Style="{StaticResource SecondaryCaptionStyle}" Text="{x:Bind Secondary}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </AutoSuggestBox.ItemTemplate>
+                </AutoSuggestBox>
+            </NavigationView.AutoSuggestBox>
+
+            <!-- Above Settings at the bottom of the sidebar. None of them stays selected. -->
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Name="MiniNavItem" Content="Mini player" SelectsOnInvoked="False" Tag="mini">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xEE49;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <!-- Account: replaces the sign-in and profile links from chess.com's own menu -->
+                <NavigationViewItem x:Name="AccountNavItem" Content="Account" SelectsOnInvoked="False" Tag="account">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE77B;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="MoreNavItem" Content="More" SelectsOnInvoked="False" Tag="more">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE712;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <Grid x:Name="ContentRoot">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--
+                    A thin bar above the page for the window buttons, tinted to the color at the
+                    top of the page, like Safari's. The whole bar drags the window.
+                -->
+                <Border x:Name="TopStrip" Height="32">
+                    <Border.BackgroundTransition>
+                        <BrushTransition Duration="0:0:0.15" />
+                    </Border.BackgroundTransition>
+                    <StackPanel
+                        x:Name="TopTitle"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Image Width="16" Height="16" Source="ms-appx:///Assets/Gambit-64.png" />
+                        <TextBlock x:Name="TopTitleText" VerticalAlignment="Center" FontSize="12" Text="Gambit" />
+                    </StackPanel>
+                </Border>
+
+                <!--
+                    Only in the mini player, which has no sidebar: a slim strip to drag the window
+                    by, with back / forward and the way back to the full window.
+                -->
+                <TitleBar
+                    x:Name="AppTitleBar"
+                    Title="Gambit"
+                    IsBackButtonVisible="False"
+                    IsPaneToggleButtonVisible="False"
+                    Visibility="Collapsed">
+                    <TitleBar.IconSource>
+                        <ImageIconSource ImageSource="ms-appx:///Assets/Gambit-64.png" />
+                    </TitleBar.IconSource>
+                    <TitleBar.LeftHeader>
+                        <StackPanel Margin="4,0,4,0" VerticalAlignment="Center" Orientation="Horizontal" Spacing="2">
+                            <StackPanel.Resources>
+                                <ResourceDictionary Source="ms-appx:///Styles/SubtleButtons.xaml" />
+                            </StackPanel.Resources>
+                            <Button x:Name="BackButton" AutomationProperties.Name="Back" Click="Back_Click" Style="{StaticResource TitleBarIconButtonStyle}">
+                                <FontIcon FontSize="16" Glyph="&#xE72B;" />
+                            </Button>
+                            <Button x:Name="ForwardButton" AutomationProperties.Name="Forward" Click="Forward_Click" Style="{StaticResource TitleBarIconButtonStyle}">
+                                <FontIcon FontSize="16" Glyph="&#xE72A;" />
+                            </Button>
+                        </StackPanel>
+                    </TitleBar.LeftHeader>
+                    <TitleBar.RightHeader>
+                        <StackPanel Margin="0,0,4,0" VerticalAlignment="Center">
+                            <StackPanel.Resources>
+                                <ResourceDictionary Source="ms-appx:///Styles/SubtleButtons.xaml" />
+                            </StackPanel.Resources>
+                            <Button
+                                x:Name="ExitMiniButton"
+                                AutomationProperties.Name="Back to full window"
+                                Click="Mini_Click"
+                                Style="{StaticResource TitleBarIconButtonStyle}">
+                                <FontIcon FontSize="16" Glyph="&#xEE47;" />
+                            </Button>
+                        </StackPanel>
+                    </TitleBar.RightHeader>
+                </TitleBar>
+
+                <!-- The chess.com page, with an error banner above it when a page fails to load. -->
+                <Grid x:Name="WebHost" Grid.Row="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <InfoBar
+                        x:Name="WebError"
+                        Margin="16,16,16,8"
+                        Closed="WebError_Closed"
+                        Visibility="Collapsed"
+                        IsClosable="True"
+                        Severity="Error">
+                        <InfoBar.ActionButton>
+                            <Button Click="Reload_Click" Content="Try again" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+                    <!-- Used when "Edge touchpad scrolling" is off: WinUI's own WebView2 control. -->
+                    <WebView2 x:Name="Web" Grid.Row="1" />
+                    <!-- Otherwise the page lives in a child window (WebWindow) kept over this spot. -->
+                    <Border x:Name="WebSlot" Grid.Row="1" />
+                </Grid>
+
+                <!-- Native pages: stats and settings -->
+                <Frame x:Name="PageFrame" Grid.Row="1" Visibility="Collapsed" />
+
+                <!--
+                    Page loading: a slim indeterminate bar along the page's top edge, as in Edge.
+                    A windowed popup, so it can float above the page's window.
+                -->
+                <Popup x:Name="LoadingPopup" Grid.Row="1" IsHitTestVisible="False" IsLightDismissEnabled="False" ShouldConstrainToRootBounds="False">
+                    <ProgressBar x:Name="LoadingBar" IsHitTestVisible="False" IsIndeterminate="True" />
+                </Popup>
+
+                <!--
+                    Short confirmations such as "Link copied". A windowed popup, so it
+                    can float above the page's window.
+                -->
+                <Popup x:Name="SnackbarPopup" Grid.Row="1" IsLightDismissEnabled="False" ShouldConstrainToRootBounds="False">
+                    <Border
+                        x:Name="Snackbar"
+                        IsHitTestVisible="False"
+                        Opacity="0"
+                        Style="{StaticResource SnackbarStyle}">
+                        <Border.OpacityTransition>
+                            <ScalarTransition Duration="0:0:0.167" />
+                        </Border.OpacityTransition>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon x:Name="SnackbarGlyph" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE73E;" />
+                            <TextBlock x:Name="SnackbarText" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Popup>
+            </Grid>
+        </NavigationView>
+
+        <!--
+            Tooltips for the sidebar. A windowed popup, so they show above the page's window
+            (XAML's built-in tooltips draw underneath it). Acrylic, like the right-click menu:
+            the popup gets a system backdrop in code (ShowTip), so the bubble has no fill.
+        -->
+        <Popup x:Name="TipPopup" IsHitTestVisible="False" IsLightDismissEnabled="False" ShouldConstrainToRootBounds="False">
+            <Border
+                x:Name="TipBorder"
+                MaxWidth="320"
+                Padding="8,5,8,7"
+                Background="Transparent"
+                BorderBrush="{ThemeResource ToolTipBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource ControlCornerRadius}">
+                <TextBlock x:Name="TipText" FontSize="12" Foreground="{ThemeResource ToolTipForeground}" TextWrapping="Wrap" />
+            </Border>
+        </Popup>
+    </Grid>
+</Window>

@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    The WinUI XAML compiler can't handle paths longer than 260 characters. When
+    this project lives in a deeply nested folder, keep the build's working files
+    (obj and bin) in a short folder under %TEMP% instead.
+  -->
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.Length) &gt; 100">
+    <GambitBuildRoot>$([System.IO.Path]::GetTempPath())Gambit.build\</GambitBuildRoot>
+    <BaseIntermediateOutputPath>$(GambitBuildRoot)obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(GambitBuildRoot)bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,11 @@
+# Build output (moved to %TEMP%\Gambit.build when the folder path is long; see Directory.Build.props)
+bin/
+obj/
+publish/
+*.binlog
+
+# Editors
+.vs/
+.vscode/
+*.user
+*.suo

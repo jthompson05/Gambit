@@ -1,0 +1,220 @@
+<Page
+    x:Class="Gambit.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    Background="Transparent">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <!-- Left-aligned with a readable maximum width, like the Windows Settings app -->
+        <Grid Margin="{StaticResource PageGutter}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="{StaticResource SettingsMaxWidth}" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Spacing="4">
+
+            <TextBlock Style="{StaticResource PageTitleTextStyle}" Text="Settings" />
+
+            <!-- Account -->
+            <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="Account" />
+            <toolkit:SettingsCard x:Name="UsernameCard" Header="Chess.com username">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE77B;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <toolkit:SettingsCard.Description>
+                    <TextBlock x:Name="UsernameDescription" Text="Used for My stats and daily move alerts. Gambit never sees your password." TextWrapping="Wrap" />
+                </toolkit:SettingsCard.Description>
+                <TextBox
+                    x:Name="UsernameBox"
+                    MinWidth="220"
+                    AutomationProperties.Name="Chess.com username"
+                    KeyDown="UsernameBox_KeyDown"
+                    LostFocus="UsernameBox_LostFocus"
+                    PlaceholderText="Your username" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard
+                Description="Signs you out of Chess.com in Gambit and removes cached files and site data."
+                Header="Sign out and clear browsing data">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE74D;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <Button x:Name="ClearDataButton" Click="ClearData_Click" Content="Clear data" />
+            </toolkit:SettingsCard>
+
+            <!-- Appearance -->
+            <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="Appearance" />
+            <toolkit:SettingsCard Description="Choose light or dark, or follow your Windows setting." Header="App theme">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE790;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="ThemeBox" MinWidth="200" AutomationProperties.Name="App theme" SelectionChanged="ThemeBox_SelectionChanged">
+                    <ComboBoxItem Content="Use Windows setting" Tag="System" />
+                    <ComboBoxItem Content="Light" Tag="Light" />
+                    <ComboBoxItem Content="Dark" Tag="Dark" />
+                </ComboBox>
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard Description="Mica picks up a hint of your wallpaper. Acrylic is more see-through." Header="Window material">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE771;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="BackdropBox" MinWidth="200" AutomationProperties.Name="Window material" SelectionChanged="BackdropBox_SelectionChanged">
+                    <ComboBoxItem Content="Mica" Tag="Mica" />
+                    <ComboBoxItem Content="Mica Alt" Tag="MicaAlt" />
+                    <ComboBoxItem Content="Acrylic" Tag="Acrylic" />
+                </ComboBox>
+            </toolkit:SettingsCard>
+
+            <!-- Chess.com page -->
+            <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="Chess.com page" />
+            <toolkit:SettingsCard
+                Description="Restyles Chess.com to match Gambit: Windows colors and fonts, your accent color, and light or dark to follow the app theme. Turn off to see Chess.com's own look."
+                Header="Fluent theme">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE774;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="FluentThemeToggle" AutomationProperties.Name="Fluent theme for Chess.com" Toggled="FluentThemeToggle_Toggled" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard
+                Description="Gambit's sidebar replaces it, and the page uses the full width. Log in, profile and messages are under Account at the bottom of the sidebar."
+                Header="Hide Chess.com's menu">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE89F;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="HideMenuToggle" AutomationProperties.Name="Hide Chess.com's menu" Toggled="HideMenuToggle_Toggled" />
+            </toolkit:SettingsCard>
+
+            <toolkit:SettingsCard
+                Description="Hosts the page the way Edge does, so the touchpad glides and pinch-zooms like Edge. Turn off if the page stops responding. Takes effect when Gambit restarts."
+                Header="Edge touchpad scrolling (experimental)">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE962;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="NativeTouchpadToggle" AutomationProperties.Name="Edge touchpad scrolling" Toggled="NativeTouchpadToggle_Toggled" />
+            </toolkit:SettingsCard>
+
+            <!-- Window -->
+            <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="Window" />
+            <toolkit:SettingsCard x:Name="TrayCard" Header="Keep running when the window is closed">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE7E8;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="TrayToggle" AutomationProperties.Name="Keep running when the window is closed" Toggled="TrayToggle_Toggled" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard Description="Start on the last Chess.com page you had open." Header="Open where I left off">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE81C;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="RestoreToggle" AutomationProperties.Name="Open where I left off" Toggled="RestoreToggle_Toggled" />
+            </toolkit:SettingsCard>
+
+            <!-- Notifications -->
+            <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="Notifications" />
+            <toolkit:SettingsExpander
+                x:Name="AlertsExpander"
+                Description="Get a Windows notification when it's your turn in a daily game."
+                Header="Daily move alerts"
+                IsExpanded="True">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xEA8F;" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <ToggleSwitch x:Name="AlertsToggle" AutomationProperties.Name="Daily move alerts" Toggled="AlertsToggle_Toggled" />
+                <toolkit:SettingsExpander.Items>
+                    <toolkit:SettingsCard Description="Gambit checks Chess.com's public data while it's running." Header="Check for new moves">
+                        <ComboBox x:Name="IntervalBox" MinWidth="200" AutomationProperties.Name="Check for new moves" SelectionChanged="IntervalBox_SelectionChanged">
+                            <ComboBoxItem Content="Every 2 minutes" Tag="2" />
+                            <ComboBoxItem Content="Every 5 minutes" Tag="5" />
+                            <ComboBoxItem Content="Every 10 minutes" Tag="10" />
+                            <ComboBoxItem Content="Every 15 minutes" Tag="15" />
+                            <ComboBoxItem Content="Every 30 minutes" Tag="30" />
+                        </ComboBox>
+                    </toolkit:SettingsCard>
+                    <toolkit:SettingsCard Header="See what an alert looks like">
+                        <Button x:Name="TestAlertButton" Click="TestAlert_Click" Content="Send a test notification" />
+                    </toolkit:SettingsCard>
+                </toolkit:SettingsExpander.Items>
+            </toolkit:SettingsExpander>
+            <InfoBar
+                x:Name="AlertsHint"
+                IsClosable="False"
+                Message="Add your Chess.com username under Account to turn on move alerts."
+                Severity="Informational" />
+
+            <!-- Ad blocking -->
+            <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="Ad blocking" />
+            <toolkit:SettingsCard
+                Description="Blocks known ad and tracking servers. Chess.com's own servers are never blocked, so games and sign-in keep working."
+                Header="Block ads">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEA18;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="BlockAdsToggle" AutomationProperties.Name="Block ads" Toggled="BlockAdsToggle_Toggled" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Name="UBlockCard" Header="uBlock Origin Lite">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEA86;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <toolkit:SettingsCard.Description>
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="UBlockStatus" TextWrapping="Wrap" />
+                        <ProgressBar x:Name="UBlockProgress" MaxWidth="320" HorizontalAlignment="Left" Visibility="Collapsed" />
+                        <HyperlinkButton
+                            x:Name="UBlockLink"
+                            Padding="0"
+                            Margin="0,2,0,0"
+                            Click="UBlockLink_Click"
+                            Content="About uBlock Origin Lite" />
+                    </StackPanel>
+                </toolkit:SettingsCard.Description>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="UBlockInstallButton" Click="UBlockInstall_Click" Content="Install" Style="{StaticResource AccentButtonStyle}" />
+                    <Button x:Name="UBlockRemoveButton" Click="UBlockRemove_Click" Content="Remove" />
+                    <ToggleSwitch x:Name="UBlockToggle" AutomationProperties.Name="Use uBlock Origin Lite" Toggled="UBlockToggle_Toggled" />
+                </StackPanel>
+            </toolkit:SettingsCard>
+
+            <!-- Keyboard -->
+            <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="Keyboard" />
+            <toolkit:SettingsCard
+                x:Name="ShortcutsCard"
+                Click="ShortcutsCard_Click"
+                Header="Keyboard shortcuts"
+                IsClickEnabled="True">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE765;" />
+                </toolkit:SettingsCard.HeaderIcon>
+            </toolkit:SettingsCard>
+
+            <!-- Advanced -->
+            <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="Advanced" />
+            <toolkit:SettingsCard
+                Description="Adds Inspect to the page's right-click menu, and F12 opens Edge's developer tools."
+                Header="Developer tools">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEC7A;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="DevToolsToggle" AutomationProperties.Name="Developer tools" Toggled="DevToolsToggle_Toggled" />
+            </toolkit:SettingsCard>
+
+            <!-- About -->
+            <TextBlock Style="{StaticResource SectionHeaderTextStyle}" Text="About" />
+            <toolkit:SettingsExpander x:Name="AboutExpander" Header="Gambit">
+                <toolkit:SettingsExpander.HeaderIcon>
+                    <ImageIcon Source="ms-appx:///Assets/Gambit-64.png" />
+                </toolkit:SettingsExpander.HeaderIcon>
+                <toolkit:SettingsExpander.Items>
+                    <toolkit:SettingsCard x:Name="DataFolderCard" Header="Data folder">
+                        <Button Click="OpenDataFolder_Click" Content="Open folder" />
+                    </toolkit:SettingsCard>
+                    <toolkit:SettingsCard HorizontalContentAlignment="Left" ContentAlignment="Left">
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="Gambit is an unofficial app. It isn't made by or affiliated with Chess.com. It shows the Chess.com website and reads Chess.com's public data API."
+                            TextWrapping="Wrap" />
+                    </toolkit:SettingsCard>
+                </toolkit:SettingsExpander.Items>
+            </toolkit:SettingsExpander>
+        </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,898 @@
+/*
+  Gambit's Fluent theme for chess.com.
+
+  Only injected while Settings > chess.com page > Fluent theme is on. Gambit sets:
+    data-gambit-theme="fluent"            on <html> while the theme is on
+    data-gambit-scheme="dark" | "light"   Gambit's own theme (follows Windows by default)
+    --gambit-accent, --gambit-accent-*    Windows accent colors, picked the way WinUI does
+
+  How it works, from broad to narrow:
+    1. Fluent palette (values from WinUI's theme resources)
+    2. chess.com's design tokens (--color-*, fonts, radii) re-pointed at that palette,
+       which restyles most of the site in one go
+    3. Components from chess.com's cc-* library (buttons, inputs, tabs, menus, dialogs…)
+    4. Fonts (Segoe UI Variable). Chess.com's own icons stay.
+
+  The page background is transparent, so Gambit's Mica window shows through and the
+  site sits on the same layer as Gambit's own pages.
+
+  In a Debug build, saving this file updates the open page immediately.
+*/
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   1. Fluent palette
+   ═══════════════════════════════════════════════════════════════════════ */
+
+html[data-gambit-theme="fluent"][data-gambit-scheme="dark"] {
+  color-scheme: dark;
+
+  --g-text-1: #FFFFFF;
+  --g-text-2: rgba(255, 255, 255, 0.786);
+  --g-text-3: rgba(255, 255, 255, 0.544);
+  --g-text-disabled: rgba(255, 255, 255, 0.363);
+
+  --g-solid-base: #202020;
+  --g-solid-secondary: #1C1C1C;
+  --g-solid-tertiary: #282828;
+  --g-solid-quaternary: #2C2C2C;
+
+  --g-card: rgba(255, 255, 255, 0.0512);
+  --g-card-secondary: rgba(255, 255, 255, 0.0326);
+  --g-card-hover: rgba(255, 255, 255, 0.0837);
+  --g-card-stroke: rgba(0, 0, 0, 0.1);
+  --g-card-stroke-strong: rgba(255, 255, 255, 0.0698);
+
+  --g-control: rgba(255, 255, 255, 0.0605);
+  --g-control-hover: rgba(255, 255, 255, 0.0837);
+  --g-control-pressed: rgba(255, 255, 255, 0.0326);
+  --g-control-input-active: rgba(30, 30, 30, 0.7);
+  --g-control-strong: rgba(255, 255, 255, 0.544);
+  --g-control-stroke: rgba(255, 255, 255, 0.0698);
+  --g-control-stroke-top: rgba(255, 255, 255, 0.093);
+  --g-control-stroke-strong: rgba(255, 255, 255, 0.544);
+
+  --g-subtle-hover: rgba(255, 255, 255, 0.0605);
+  --g-subtle-pressed: rgba(255, 255, 255, 0.0419);
+  --g-divider: rgba(255, 255, 255, 0.0837);
+
+  --g-flyout: #2C2C2C;
+  --g-flyout-stroke: rgba(0, 0, 0, 0.2);
+  --g-flyout-highlight: rgba(255, 255, 255, 0.08);
+  --g-shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.26);
+  --g-shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.37), 0 2px 21px rgba(0, 0, 0, 0.32);
+  --g-shadow-tooltip: 0 4px 8px rgba(0, 0, 0, 0.26);
+  --g-smoke: rgba(0, 0, 0, 0.45);
+
+  --g-success: #6CCB5F;
+  --g-critical: #FF99A4;
+  --g-caution: #FCE100;
+
+  --g-scrollbar: rgba(255, 255, 255, 0.38);
+  --g-scrollbar-hover: rgba(255, 255, 255, 0.55);
+  --g-progress-track: rgba(255, 255, 255, 0.1);
+}
+
+html[data-gambit-theme="fluent"][data-gambit-scheme="light"] {
+  color-scheme: light;
+
+  --g-text-1: rgba(0, 0, 0, 0.896);
+  --g-text-2: rgba(0, 0, 0, 0.606);
+  --g-text-3: rgba(0, 0, 0, 0.446);
+  --g-text-disabled: rgba(0, 0, 0, 0.361);
+
+  --g-solid-base: #F3F3F3;
+  --g-solid-secondary: #EEEEEE;
+  --g-solid-tertiary: #F9F9F9;
+  --g-solid-quaternary: #FFFFFF;
+
+  --g-card: rgba(255, 255, 255, 0.7);
+  --g-card-secondary: rgba(246, 246, 246, 0.5);
+  --g-card-hover: rgba(249, 249, 249, 0.5);
+  --g-card-stroke: rgba(0, 0, 0, 0.0578);
+  --g-card-stroke-strong: rgba(0, 0, 0, 0.0578);
+
+  --g-control: rgba(255, 255, 255, 0.7);
+  --g-control-hover: rgba(249, 249, 249, 0.5);
+  --g-control-pressed: rgba(249, 249, 249, 0.3);
+  --g-control-input-active: #FFFFFF;
+  --g-control-strong: rgba(0, 0, 0, 0.446);
+  --g-control-stroke: rgba(0, 0, 0, 0.0578);
+  --g-control-stroke-top: rgba(0, 0, 0, 0.0578);
+  --g-control-stroke-strong: rgba(0, 0, 0, 0.446);
+
+  --g-subtle-hover: rgba(0, 0, 0, 0.0373);
+  --g-subtle-pressed: rgba(0, 0, 0, 0.0241);
+  --g-divider: rgba(0, 0, 0, 0.0803);
+
+  --g-flyout: #F9F9F9;
+  --g-flyout-stroke: rgba(0, 0, 0, 0.0578);
+  --g-flyout-highlight: rgba(255, 255, 255, 0.6);
+  --g-shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.14);
+  --g-shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.19), 0 2px 21px rgba(0, 0, 0, 0.15);
+  --g-shadow-tooltip: 0 4px 8px rgba(0, 0, 0, 0.14);
+  --g-smoke: rgba(0, 0, 0, 0.3);
+
+  --g-success: #0F7B0F;
+  --g-critical: #C42B1C;
+  --g-caution: #9D5D00;
+
+  --g-scrollbar: rgba(0, 0, 0, 0.45);
+  --g-scrollbar-hover: rgba(0, 0, 0, 0.6);
+  --g-progress-track: rgba(0, 0, 0, 0.1);
+}
+
+html[data-gambit-theme="fluent"] {
+  /* Accent fallbacks in case Gambit hasn't passed the Windows colors yet. */
+  --gambit-accent: #4CC2FF;
+  --g-font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --g-font-display: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --g-font-small: "Segoe UI Variable Small", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  /* WinUI's two corner radii (Windows App SDK, Themes\generic.xaml). Thin bars (the tab
+     selection pill) are fully rounded, as WinUI's 1.5px radius on its 3px bars is. */
+  --g-radius-control: 0.4rem;   /* ControlCornerRadius, 4px: buttons, inputs, menu items, tooltips, list items, tags */
+  --g-radius-overlay: 0.8rem;   /* OverlayCornerRadius, 8px: cards and panels, menus, popovers, dialogs */
+  --g-ease: cubic-bezier(0, 0, 0, 1);
+  --g-fast: 83ms;
+  --g-normal: 167ms;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   2. chess.com's design tokens, re-pointed at the Fluent palette
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Also on elements that carry their own .dark-mode / .light-mode class:
+   chess.com forces some components dark that way, which would otherwise
+   win over the page-level values. */
+html[data-gambit-theme="fluent"],
+html[data-gambit-theme="fluent"] body,
+html[data-gambit-theme="fluent"] body .dark-mode,
+html[data-gambit-theme="fluent"] body .light-mode {
+  /* Surfaces */
+  --color-bg-primary: var(--g-solid-base) !important;
+  --color-bg-secondary: var(--g-card) !important;
+  --color-bg-secondary-alt: var(--g-card-secondary) !important;
+  --color-bg-tertiary: var(--g-card-secondary) !important;
+  --color-bg-quaternary: var(--g-control) !important;
+  --color-bg-surface: var(--g-solid-base) !important;
+  --color-bg-opaque: var(--g-flyout) !important;
+  --color-bg-opaque-lighter: var(--g-flyout) !important;
+  --color-bg-panel: color-mix(in srgb, var(--g-flyout) 92%, transparent) !important;
+  --color-bg-toaster: var(--g-flyout) !important;
+  --color-bg-container-light: var(--g-card) !important;
+  --color-bg-container-dark: var(--g-card-secondary) !important;
+  --color-bg-gradient-modal: var(--g-flyout) !important;
+  --color-bg-gradient-top: transparent !important;
+  --color-bg-gradient-bottom: transparent !important;
+  --color-bg-overlay: var(--g-smoke) !important;
+  --color-bg-overlay-subtle: var(--g-smoke) !important;
+  --color-bg-overlay-board: color-mix(in srgb, var(--g-solid-base) 70%, transparent) !important;
+  --color-bg-input: var(--g-control) !important;
+
+  /* Subtle fills for list rows and hover states */
+  --color-bg-subtlest: rgba(127, 127, 127, 0.02) !important;
+  --color-bg-subtler: var(--g-subtle-pressed) !important;
+  --color-bg-subtle: var(--g-subtle-hover) !important;
+  --color-bg-subtle-hovered: var(--g-control-hover) !important;
+  --color-bg-item-hovered: var(--g-subtle-hover) !important;
+  --color-bg-item-highlighted: var(--gambit-accent-subtle) !important;
+  --color-bg-item-new: var(--gambit-accent-subtle) !important;
+  --color-bg-selected: var(--gambit-accent-subtle) !important;
+
+  /* Progress */
+  --color-bg-progress-track: var(--g-progress-track) !important;
+  --color-bg-progress-completed: var(--gambit-accent) !important;
+  --color-bg-progress-current: var(--gambit-accent-pressed) !important;
+
+  /* Accent-colored states */
+  --color-bg-info: var(--gambit-accent) !important;
+  --color-bg-streaming: var(--gambit-accent) !important;
+
+  /* Text */
+  --color-text-boldest: var(--g-text-1) !important;
+  --color-text-bolder: var(--g-text-1) !important;
+  --color-text-default: var(--g-text-2) !important;
+  --color-text-default-hovered: var(--g-text-1) !important;
+  --color-text-subtle: var(--g-text-3) !important;
+  --color-text-placeholder: var(--g-text-3) !important;
+  --color-text-draw: var(--g-text-2) !important;
+  --color-text-link: var(--gambit-accent-text) !important;
+  --color-text-link-hovered: var(--gambit-accent-text-hover) !important;
+  --color-text-info: var(--gambit-accent-text) !important;
+  --color-text-brand: var(--gambit-accent-text) !important;
+
+  /* Borders */
+  --color-border-subtlest: var(--g-divider) !important;
+  --color-border-subtler: var(--g-divider) !important;
+  --color-border-subtle: var(--g-control-stroke-strong) !important;
+  --color-border-default: var(--g-divider) !important;
+  --color-border-default-hovered: var(--g-control-stroke-strong) !important;
+  --color-border-bold: var(--g-control-stroke-strong) !important;
+  --color-border-opaque: var(--g-divider) !important;
+  --color-border-active: var(--gambit-accent) !important;
+  --color-border-selected: var(--gambit-accent) !important;
+  --color-border-info: var(--gambit-accent) !important;
+
+  /* Icons */
+  --color-icon-boldest: var(--g-text-1) !important;
+  --color-icon-bolder: var(--g-text-1) !important;
+  --color-icon-default: var(--g-text-2) !important;
+  --color-icon-default-hovered: var(--g-text-1) !important;
+  --color-icon-subtle: var(--g-text-3) !important;
+  --color-icon-standard: var(--g-text-1) !important;
+  --color-icon-info: var(--gambit-accent-text) !important;
+  --color-icon-info-hovered: var(--gambit-accent-text-hover) !important;
+  --color-icon-brand: var(--gambit-accent-text) !important;
+
+  /* chess.com's grays are warm (brown-tinted); swap them for neutral Windows
+     grays of the same lightness, so nothing on the site reads brown. */
+  --color-gray-75: #F9F9F9 !important;
+  --color-gray-100: #F3F3F3 !important;
+  --color-gray-200: #E6E6E6 !important;
+  --color-gray-300: #D8D8D8 !important;
+  --color-gray-400: #BDBDBD !important;
+  --color-gray-500: #898989 !important;
+  --color-gray-600: #656565 !important;
+  --color-gray-700: #454545 !important;
+  --color-gray-800: #2C2C2C !important;
+  --color-gray-900: #202020 !important;
+
+  /* Fonts and shape. chess.com's radius tokens, by what uses them:
+       --radius-3   avatars, check boxes, chips, small buttons, previews  -> control (4px)
+       --radius-5   cards, sections, menus, popovers                       -> overlay (8px)
+       --radius-10  large buttons, inputs, drop-downs, segmented controls  -> control (4px)
+                    (its dialogs and cards get the overlay radius below)
+       --radius-l / --radius-m   the analysis board's variation menu and its items
+     --radius-2 (flags, tiny badges), --radius-20 (count badges) and circles stay chess.com's. */
+  --font-family-system: var(--g-font-text) !important;
+  --font-family-heading: var(--g-font-display) !important;
+  --radius-3: var(--g-radius-control) !important;
+  --radius-5: var(--g-radius-overlay) !important;
+  --radius-10: var(--g-radius-control) !important;
+  --radius-l: var(--g-radius-overlay) !important;
+  --radius-m: var(--g-radius-control) !important;
+  --modalBorderRadius: var(--g-radius-overlay) !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   3. Page, text, links, selection, scrollbars
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Transparent page: Gambit's Mica window and its rounded layer show through. */
+html[data-gambit-theme="fluent"],
+html[data-gambit-theme="fluent"] body,
+html[data-gambit-theme="fluent"] body.theme-background,
+html[data-gambit-theme="fluent"] .base-layout,
+html[data-gambit-theme="fluent"] .base-container {
+  background: transparent !important;
+}
+
+/* chess.com also paints your board background picture (wood, marble…) into bars that
+   stick to the top while you scroll, its menus and the sidebar's submenus. It's set
+   once, on <html>; empty it, so Mica and the Fluent surfaces show everywhere. */
+html[data-gambit-theme="fluent"],
+html[data-gambit-theme="fluent"] body {
+  --theme-background-image: none !important;
+  --theme-background-layers: none !important;
+}
+
+/* Profile pages: the header card and the tab strip under it (Overview, Games, Stats…)
+   are one card, rounded on top by the header and at the bottom by the strip, with a
+   divider between them. (chess.com marks the strip "sticky" all the time, stuck or not.) */
+/* Their outline is a real border, with the fill kept inside it (as WinUI draws a card's
+   border): open at the seam between the two, so no line shows there but the divider. */
+html[data-gambit-theme="fluent"] .cc-section.profile-header-container {
+  border: 1px solid var(--g-card-stroke) !important;
+  border-bottom: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  background-clip: padding-box !important;
+  box-shadow: none !important;
+}
+html[data-gambit-theme="fluent"] #profile-header-tabs .profile-header-tabs-component {
+  background: var(--g-card) padding-box !important;
+  border: 1px solid var(--g-card-stroke) !important;
+  border-top: 0 !important;
+  border-radius: 0 0 var(--g-radius-overlay) var(--g-radius-overlay) !important;
+  box-shadow: inset 0 1px 0 var(--g-divider) !important;
+}
+
+/* Bars stuck to the top while the page scrolls under them: a solid Fluent surface
+   with a shadow, so nothing shows through. (Not frosted: on a see-through page,
+   WebView2 leaves the page's text out of what backdrop-filter blurs, so a frosted
+   bar shows the text beneath it sharp.) The profile strip asks the browser whether
+   it's stuck (a scroll-state container query); the awards search is only marked
+   sticky while it is. */
+html[data-gambit-theme="fluent"] #profile-header-tabs {
+  container-type: scroll-state;
+}
+@container scroll-state(stuck: top) {
+  html[data-gambit-theme="fluent"] #profile-header-tabs .profile-header-tabs-component {
+    background: var(--g-solid-quaternary) !important;
+    box-shadow: inset 0 -1px 0 var(--g-divider), var(--g-shadow-tooltip) !important;
+  }
+}
+html[data-gambit-theme="fluent"] .awards-main-search-wrapper-sticky {
+  background: var(--g-solid-quaternary) !important;
+  box-shadow: inset 0 -1px 0 var(--g-divider), var(--g-shadow-tooltip) !important;
+}
+html[data-gambit-theme="fluent"] .awards-main-search-wrapper-sticky::before {
+  content: none !important;
+}
+
+html[data-gambit-theme="fluent"] {
+  accent-color: var(--gambit-accent);
+}
+
+html[data-gambit-theme="fluent"] body {
+  font-family: var(--g-font-text);
+  color: var(--g-text-1);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-gambit-theme="fluent"] h1,
+html[data-gambit-theme="fluent"] h2,
+html[data-gambit-theme="fluent"] h3 {
+  font-family: var(--g-font-display);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+html[data-gambit-theme="fluent"] h4,
+html[data-gambit-theme="fluent"] h5,
+html[data-gambit-theme="fluent"] h6 {
+  font-family: var(--g-font-text);
+  font-weight: 600;
+}
+
+html[data-gambit-theme="fluent"] ::selection {
+  background: var(--gambit-accent);
+  color: var(--gambit-on-accent);
+}
+
+/* The focus ring follows the element's own corners (an outline does), so a focused card
+   keeps its shape. */
+html[data-gambit-theme="fluent"] :focus-visible {
+  outline: 2px solid var(--g-text-1);
+  outline-offset: 1px;
+}
+
+/* Scrollbars: WebView2's own Windows 11 ones (thin until hovered, then wider with arrows,
+   like WinUI's), in the theme's color. chess.com colors every scrollbar inside the page
+   50% black (".scrollbar-obtrusive *"), which on Fluent's dark surfaces gave a black thumb
+   and black arrows; only the color is overridden, so scrollbars it hides stay hidden. */
+html[data-gambit-theme="fluent"] {
+  scrollbar-width: thin;
+}
+html[data-gambit-theme="fluent"],
+html[data-gambit-theme="fluent"] * {
+  scrollbar-color: var(--g-scrollbar) transparent !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   4. Components (chess.com's cc-* library)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Buttons: standard ─────────────────────────────────────────────── */
+html[data-gambit-theme="fluent"] :is(.cc-button-component, [class*="cc-button-component_"]) {
+  --borderRadius: var(--g-radius-control);
+  --fontWeight: 600;
+  --buttonTextShadow: transparent;
+  --textColor: var(--g-text-1);
+  --textColorHover: var(--g-text-1);
+  --iconColor: var(--g-text-1);
+  --iconColorHover: var(--g-text-1);
+  --cc-bg-color: var(--g-control);
+  --cc-bg-color-hover: var(--g-control-hover);
+  --cc-bg-color-active: var(--g-control-pressed);
+  --cc-bg-box-shadow: inset 0 1px 0 var(--g-control-stroke-top), inset 0 0 0 1px var(--g-control-stroke);
+  --cc-bg-box-shadow-hover: inset 0 1px 0 var(--g-control-stroke-top), inset 0 0 0 1px var(--g-control-stroke);
+  --cc-bg-box-shadow-active: inset 0 0 0 1px var(--g-control-stroke);
+  font-family: var(--g-font-text);
+  text-shadow: none !important;
+  transition: background var(--g-fast) linear, color var(--g-fast) linear;
+}
+html[data-gambit-theme="fluent"] :is(.cc-button-component, [class*="cc-button-component_"]):active:not([disabled]) {
+  color: var(--g-text-2);
+}
+
+/* ── Buttons: accent (chess.com's green "primary") ─────────────────── */
+html[data-gambit-theme="fluent"] :is(.cc-button-component, [class*="cc-button-component_"]):is(.cc-button-primary, [class*="cc-button-primary_"]) {
+  --textColor: var(--gambit-on-accent);
+  --textColorHover: var(--gambit-on-accent);
+  --iconColor: var(--gambit-on-accent);
+  --iconColorHover: var(--gambit-on-accent);
+  --cc-bg-color: var(--gambit-accent);
+  --cc-bg-color-hover: var(--gambit-accent-hover);
+  --cc-bg-color-active: var(--gambit-accent-pressed);
+  --cc-bg-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+  --cc-bg-box-shadow-hover: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+  --cc-bg-box-shadow-active: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+html[data-gambit-theme="fluent"] :is(.cc-button-component, [class*="cc-button-component_"]):is(.cc-button-primary, [class*="cc-button-primary_"]):active:not([disabled]) {
+  color: var(--gambit-on-accent-secondary);
+}
+
+/* ── Buttons: subtle (chess.com's "ghost") ─────────────────────────── */
+html[data-gambit-theme="fluent"] :is(.cc-button-component, [class*="cc-button-component_"]):is(.cc-button-ghost, [class*="cc-button-ghost_"]),
+html[data-gambit-theme="fluent"] :is(.cc-button-component, [class*="cc-button-component_"]):is(.cc-button-hovered, [class*="cc-button-hovered_"]),
+html[data-gambit-theme="fluent"] :is(.cc-icon-button-component, [class*="cc-icon-button-component_"]),
+html[data-gambit-theme="fluent"] :is(.cc-close-button-component, [class*="cc-close-button-component_"]),
+html[data-gambit-theme="fluent"] :is(.cc-modal-close-component, [class*="cc-modal-close-component_"]) {
+  --textColor: var(--g-text-2);
+  --textColorHover: var(--g-text-1);
+  --iconColor: var(--g-text-2);
+  --iconColorHover: var(--g-text-1);
+  --cc-bg-color: transparent;
+  --cc-bg-color-hover: var(--g-subtle-hover);
+  --cc-bg-color-active: var(--g-subtle-pressed);
+  --cc-bg-box-shadow: none;
+  --cc-bg-box-shadow-hover: none;
+  --cc-bg-box-shadow-active: none;
+  border-radius: var(--g-radius-control);
+}
+html[data-gambit-theme="fluent"] :is(.cc-button-component, [class*="cc-button-component_"]):is(.cc-button-ghost-link, [class*="cc-button-ghost-link_"]) {
+  --textColor: var(--gambit-accent-text);
+  --textColorHover: var(--gambit-accent-text-hover);
+  --cc-bg-color-hover: transparent;
+}
+
+/* Secondary buttons and cards build their gradient from these four
+   variables, set on each element; flatten them everywhere. */
+html[data-gambit-theme="fluent"] * {
+  --cc-button-secondary-enabled-start: var(--g-control) !important;
+  --cc-button-secondary-enabled-end: var(--g-control) !important;
+  --cc-button-secondary-hovered-start: var(--g-control-hover) !important;
+  --cc-button-secondary-hovered-end: var(--g-control-hover) !important;
+}
+
+/* ── Shared background helpers (cc-bg-*) ────────────────────────────
+   chess.com puts its button looks in helper classes too, used by dropdowns
+   and other controls; give them the same Fluent fills. */
+html[data-gambit-theme="fluent"] :is(.cc-bg-secondary, [class*="cc-bg-secondary_"], .cc-bg-secondary-danger, [class*="cc-bg-secondary-danger_"]) {
+  --cc-bg-color: var(--g-control) !important;
+  --cc-bg-color-hover: var(--g-control-hover) !important;
+  --cc-bg-color-active: var(--g-control-pressed) !important;
+  --cc-bg-box-shadow: inset 0 1px 0 var(--g-control-stroke-top), inset 0 0 0 1px var(--g-control-stroke) !important;
+  --cc-bg-box-shadow-hover: inset 0 1px 0 var(--g-control-stroke-top), inset 0 0 0 1px var(--g-control-stroke) !important;
+  --cc-bg-box-shadow-active: inset 0 0 0 1px var(--g-control-stroke) !important;
+}
+html[data-gambit-theme="fluent"] :is(.cc-bg-primary, [class*="cc-bg-primary_"]) {
+  --cc-bg-color: var(--gambit-accent) !important;
+  --cc-bg-color-hover: var(--gambit-accent-hover) !important;
+  --cc-bg-color-active: var(--gambit-accent-pressed) !important;
+  --cc-bg-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.14) !important;
+  --cc-bg-box-shadow-hover: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.14) !important;
+  --cc-bg-box-shadow-active: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+  --textColor: var(--gambit-on-accent) !important;
+  --textColorHover: var(--gambit-on-accent) !important;
+  --iconColor: var(--gambit-on-accent) !important;
+  --iconColorHover: var(--gambit-on-accent) !important;
+}
+html[data-gambit-theme="fluent"] :is(.cc-bg-hovered, [class*="cc-bg-hovered_"], .cc-bg-ghost, [class*="cc-bg-ghost_"]) {
+  --cc-bg-color-hover: var(--g-subtle-hover) !important;
+  --cc-bg-color-active: var(--g-subtle-pressed) !important;
+}
+
+/* ── Dropdown buttons (Fluent ComboBox) ─────────────────────────────── */
+html[data-gambit-theme="fluent"] :is(.cc-dropdown-button-component, [class*="cc-dropdown-button-component_"]) {
+  --textColor: var(--g-text-1);
+  --textColorHover: var(--g-text-1);
+  --iconColor: var(--g-text-1);
+  --iconColorHover: var(--g-text-1);
+  --chevronColor: var(--g-text-2);
+  --chevronColorHover: var(--g-text-1);
+  border-radius: var(--g-radius-control) !important;
+  font-family: var(--g-font-text);
+  text-shadow: none !important;
+}
+
+/* ── Older tab strips (board pages: New Game / Games / Players) ─────── */
+html[data-gambit-theme="fluent"] .tabs-component {
+  border-bottom: 1px solid var(--g-divider);
+}
+html[data-gambit-theme="fluent"] .tabs-component .tabs-tab {
+  position: relative;
+  background-color: transparent !important;
+  transition: background-color var(--g-fast) linear;
+}
+html[data-gambit-theme="fluent"] .tabs-component .tabs-tab:not(.tabs-active):hover {
+  background-color: var(--g-subtle-hover) !important;
+}
+html[data-gambit-theme="fluent"] .tabs-component .tabs-tab.tabs-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.2rem;
+  width: 1.6rem;
+  height: 0.3rem;
+  margin-left: -0.8rem;
+  border-radius: 0.15rem;
+  background: var(--gambit-accent);
+}
+
+/* ── Clocks ─────────────────────────────────────────────────────────── */
+html[data-gambit-theme="fluent"] .clock-component {
+  border-radius: var(--g-radius-control) !important;
+}
+html[data-gambit-theme="fluent"] .clock-component.clock-black {
+  box-shadow: inset 0 0 0 1px var(--g-card-stroke-strong);
+}
+
+/* ── Text inputs, text areas, selects ──────────────────────────────── */
+html[data-gambit-theme="fluent"] :is(.cc-input-component, [class*="cc-input-component_"]),
+html[data-gambit-theme="fluent"] :is(.cc-textarea-component, [class*="cc-textarea-component_"]),
+html[data-gambit-theme="fluent"] :is(.cc-select-component, [class*="cc-select-component_"]),
+html[data-gambit-theme="fluent"] :is(.cc-input-group-component, [class*="cc-input-group-component_"]) {
+  --borderColor: var(--g-control-stroke);
+  --borderFocus: var(--g-control-stroke);
+  --borderRadius: var(--g-radius-control);
+  --cc-select-border-color: var(--g-control-stroke);
+  --cc-select-border-focus: var(--g-control-stroke);
+  --cc-select-border-radius: var(--g-radius-control);
+  --cc-select-option-bg: var(--g-flyout);
+  --cc-select-option-text: var(--g-text-1);
+  --optionBgColor: var(--g-flyout);
+  --optionTextColor: var(--g-text-1);
+  font-family: var(--g-font-text);
+}
+html[data-gambit-theme="fluent"] :is(.cc-input-component, [class*="cc-input-component_"]),
+html[data-gambit-theme="fluent"] :is(.cc-textarea-component, [class*="cc-textarea-component_"]),
+html[data-gambit-theme="fluent"] :is(.cc-select-component, [class*="cc-select-component_"]) {
+  background-color: var(--g-control) !important;
+  border: 1px solid var(--g-control-stroke) !important;
+  border-bottom-color: var(--g-control-stroke-strong) !important;
+  border-radius: var(--g-radius-control) !important;
+  color: var(--g-text-1) !important;
+  box-shadow: none !important;
+  transition: background-color var(--g-fast) linear;
+}
+html[data-gambit-theme="fluent"] :is(.cc-input-component, [class*="cc-input-component_"]):hover:not(:disabled),
+html[data-gambit-theme="fluent"] :is(.cc-textarea-component, [class*="cc-textarea-component_"]):hover:not(:disabled),
+html[data-gambit-theme="fluent"] :is(.cc-select-component, [class*="cc-select-component_"]):hover:not(:disabled) {
+  background-color: var(--g-control-hover) !important;
+}
+/* Focused: solid field with an accent underline, as in WinUI's TextBox. */
+html[data-gambit-theme="fluent"] :is(.cc-input-component, [class*="cc-input-component_"]):focus,
+html[data-gambit-theme="fluent"] :is(.cc-textarea-component, [class*="cc-textarea-component_"]):focus,
+html[data-gambit-theme="fluent"] :is(.cc-select-component, [class*="cc-select-component_"]):focus {
+  background-color: var(--g-control-input-active) !important;
+  border-bottom-color: var(--gambit-accent) !important;
+  box-shadow: inset 0 -1px 0 var(--gambit-accent) !important;
+  outline: none !important;
+}
+html[data-gambit-theme="fluent"] :is(.cc-input-component, [class*="cc-input-component_"])::placeholder,
+html[data-gambit-theme="fluent"] :is(.cc-textarea-component, [class*="cc-textarea-component_"])::placeholder {
+  color: var(--g-text-3);
+}
+
+/* Plain form fields outside the component library */
+html[data-gambit-theme="fluent"] input[type="text"]:not([class*="cc-"]),
+html[data-gambit-theme="fluent"] input[type="search"]:not([class*="cc-"]),
+html[data-gambit-theme="fluent"] input[type="email"]:not([class*="cc-"]),
+html[data-gambit-theme="fluent"] input[type="password"]:not([class*="cc-"]),
+html[data-gambit-theme="fluent"] input[type="number"]:not([class*="cc-"]),
+html[data-gambit-theme="fluent"] textarea:not([class*="cc-"]) {
+  border-radius: var(--g-radius-control);
+  font-family: var(--g-font-text);
+}
+
+/* ── Checkboxes, radio buttons, switches ───────────────────────────── */
+html[data-gambit-theme="fluent"] :is(.cc-checkbox-component, [class*="cc-checkbox-component_"]),
+html[data-gambit-theme="fluent"] :is(.cc-radio-button-component, [class*="cc-radio-button-component_"]) {
+  accent-color: var(--gambit-accent);
+}
+html[data-gambit-theme="fluent"] :is(.cc-checkbox-input, [class*="cc-checkbox-input_"]) {
+  border-radius: var(--g-radius-control) !important;
+}
+html[data-gambit-theme="fluent"] :is(.cc-checkbox-input, [class*="cc-checkbox-input_"]):checked {
+  background-color: var(--gambit-accent) !important;
+  border-color: var(--gambit-accent) !important;
+  color: var(--gambit-on-accent) !important;
+}
+/* Toggle switches, WinUI style: outlined track when off, accent track when
+   on, and a small knob that grows a little on hover. */
+html[data-gambit-theme="fluent"] :is(.cc-switch-component, [class*="cc-switch-component_"]) {
+  --activeLabelColor: var(--gambit-accent);
+  --labelBgColor: transparent;
+  --buttonBgColor: var(--g-text-2);
+  --cc-switch-thumb-shadow-color: transparent;
+}
+html[data-gambit-theme="fluent"] :is(.cc-switch-label, [class*="cc-switch-label_"]) {
+  border-radius: 999px !important;
+  box-shadow: inset 0 0 0 1px var(--g-control-stroke-strong) !important;
+  transition: background-color var(--g-fast) linear;
+}
+html[data-gambit-theme="fluent"] :is(.cc-switch-button, [class*="cc-switch-button_"]) {
+  background-color: var(--g-text-2) !important;
+  box-shadow: none !important;
+  /* Draw the knob smaller with a transparent border instead of scaling it,
+     so chess.com's own sliding of the knob is unaffected. */
+  box-sizing: border-box !important;
+  border: calc(var(--switchSize, 2.4rem) * 0.2) solid transparent !important;
+  background-clip: content-box !important;
+  transition: border-width var(--g-normal) var(--g-ease), transform var(--g-normal) var(--g-ease), margin var(--g-normal) var(--g-ease);
+}
+html[data-gambit-theme="fluent"] :is(.cc-switch-label, [class*="cc-switch-label_"]):hover :is(.cc-switch-button, [class*="cc-switch-button_"]) {
+  border-width: calc(var(--switchSize, 2.4rem) * 0.15) !important;
+}
+html[data-gambit-theme="fluent"] :is(.cc-switch-checkbox, [class*="cc-switch-checkbox_"]):checked + :is(.cc-switch-label, [class*="cc-switch-label_"]) {
+  background-color: var(--gambit-accent) !important;
+  box-shadow: none !important;
+}
+html[data-gambit-theme="fluent"] :is(.cc-switch-checkbox, [class*="cc-switch-checkbox_"]):checked + :is(.cc-switch-label, [class*="cc-switch-label_"]) :is(.cc-switch-button, [class*="cc-switch-button_"]) {
+  background-color: var(--gambit-on-accent) !important;
+}
+html[data-gambit-theme="fluent"] :is(.cc-switch-component, [class*="cc-switch-component_"]) [class*="cc-switch-glyph"] {
+  display: none !important;
+}
+
+/* ── Tabs: Fluent selector bar with an accent pill under the selected tab ── */
+html[data-gambit-theme="fluent"] :is(.cc-tab-item-component, [class*="cc-tab-item-component_"]) {
+  --cc-tab-item-label: var(--g-text-2);
+  --cc-tab-item-icon: var(--g-text-2);
+  --cc-tab-item-box-shadow-active: none;
+  position: relative;
+  border-radius: var(--g-radius-control);
+  font-family: var(--g-font-text);
+  transition: background-color var(--g-fast) linear;
+}
+html[data-gambit-theme="fluent"] :is(.cc-tab-item-component, [class*="cc-tab-item-component_"]):hover:not(:is(.cc-tab-item-active, [class*="cc-tab-item-active_"])):not(:is(.cc-tab-item-disabled, [class*="cc-tab-item-disabled_"])) {
+  --cc-tab-item-bg: var(--g-subtle-hover);
+  --cc-tab-item-label: var(--g-text-1);
+  --cc-tab-item-icon: var(--g-text-1);
+}
+html[data-gambit-theme="fluent"] :is(.cc-tab-item-component, [class*="cc-tab-item-component_"]):is(.cc-tab-item-active, [class*="cc-tab-item-active_"]) {
+  --cc-tab-item-bg: transparent;
+  --cc-tab-item-label: var(--g-text-1);
+  --cc-tab-item-icon: var(--g-text-1);
+  box-shadow: none;
+}
+html[data-gambit-theme="fluent"] :is(.cc-tab-item-component, [class*="cc-tab-item-component_"]):is(.cc-tab-item-active, [class*="cc-tab-item-active_"])::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.2rem;
+  width: 1.6rem;
+  height: 0.3rem;
+  margin-left: -0.8rem;
+  border-radius: 0.15rem;
+  background: var(--gambit-accent);
+}
+
+/* ── Chips (tags) ──────────────────────────────────────────────────────
+   WinUI has no chip control; Fluent's tags use the control radius, as chess.com's own do. */
+html[data-gambit-theme="fluent"] :is(.cc-chip-component, [class*="cc-chip-component_"]) {
+  border-radius: var(--g-radius-control);
+  font-family: var(--g-font-text);
+}
+
+/* ── Cards and sections ─────────────────────────────────────────────── */
+html[data-gambit-theme="fluent"] :is(.cc-section, [class*="cc-section_"]),
+html[data-gambit-theme="fluent"] :is(.cc-section-shadow, [class*="cc-section-shadow_"]),
+html[data-gambit-theme="fluent"] :is(.cc-section-shadow-hover, [class*="cc-section-shadow-hover_"]),
+html[data-gambit-theme="fluent"] :is(.cc-container-component, [class*="cc-container-component_"]) {
+  background-color: var(--g-card) !important;
+  border-radius: var(--g-radius-overlay) !important;
+  /* WinUI's card stroke sits outside the fill, over the background, which makes the edge crisp:
+     a line darker than both. Drawn over the fill, it came out between the two and looked blurred. */
+  box-shadow: 0 0 0 1px var(--g-card-stroke) !important;
+}
+html[data-gambit-theme="fluent"] :is(.cc-section-shadow-hover, [class*="cc-section-shadow-hover_"]):hover {
+  background-color: var(--g-card-hover) !important;
+}
+
+/* Board pages: the panel to the right of the board, and the player bars */
+html[data-gambit-theme="fluent"] #board-layout-sidebar > *:first-child,
+html[data-gambit-theme="fluent"] .board-layout-sidebar .sidebar-component,
+html[data-gambit-theme="fluent"] .sidebar-tabsets-component,
+html[data-gambit-theme="fluent"] .board-layout-sidebar > .sidebar-view-component {
+  background-color: var(--g-card) !important;
+  border-radius: var(--g-radius-overlay) !important;
+  box-shadow: 0 0 0 1px var(--g-card-stroke) !important;
+}
+
+/* ── Menus, popovers, dropdowns ─────────────────────────────────────── */
+/* A popover wrapper holds the button that opens it first, then the menu inside a
+   "motion" layer: style the menu there, never the wrapper's first child (that's
+   the button, which would sit on a menu-colored square). */
+html[data-gambit-theme="fluent"] :is(.cc-popover, [class*="cc-popover_"]),
+html[data-gambit-theme="fluent"] :is(.cc-popover-lighter, [class*="cc-popover-lighter_"]),
+html[data-gambit-theme="fluent"] :is(.cc-popover-wrapper-motion, [class*="cc-popover-wrapper-motion_"]) > :first-child,
+html[data-gambit-theme="fluent"] :is(.cc-popover-wrapper-legacy-wrapper, [class*="cc-popover-wrapper-legacy-wrapper_"]) > :first-child,
+html[data-gambit-theme="fluent"] [class*="dropdown-menu"],
+html[data-gambit-theme="fluent"] [class*="popover-component"] {
+  background: var(--g-flyout) !important;
+  color: var(--g-text-1);
+  border-radius: var(--g-radius-overlay) !important;
+  box-shadow: 0 0 0 1px var(--g-flyout-stroke), var(--g-shadow-flyout) !important;
+  font-family: var(--g-font-text);
+}
+/* Menu items: rounded inside the menu, with Fluent's hover (chess.com's is 2% gray). */
+html[data-gambit-theme="fluent"] :is(.cc-dropdown-item-component, [class*="cc-dropdown-item-component_"]) {
+  border-radius: var(--g-radius-control);
+}
+html[data-gambit-theme="fluent"] :is(.cc-dropdown-item-component, [class*="cc-dropdown-item-component_"]):hover:not(:disabled) {
+  --cc-dropdown-item-bg: var(--g-subtle-hover) !important;
+}
+
+/* Rows and links that highlight on hover use chess.com's card radius; keep
+   them at the control radius, like Fluent list items. */
+html[data-gambit-theme="fluent"] .notification-item-container,
+html[data-gambit-theme="fluent"] .modal-language-picker-link,
+html[data-gambit-theme="fluent"] .composable-toast-body-button {
+  border-radius: var(--g-radius-control) !important;
+}
+
+/* Close buttons drawn as a dark circle (over pictures, on challenge tiles):
+   round the button's own hover to match the circle. */
+html[data-gambit-theme="fluent"] :is(.cc-close-button-opaque, [class*="cc-close-button-opaque_"]) {
+  border-radius: 50% !important;
+}
+
+/* Daily game tiles on profiles: the board along the tile's top follows the tile's corners. */
+html[data-gambit-theme="fluent"] .daily-game-grid-item-preview,
+html[data-gambit-theme="fluent"] .daily-game-grid-item-preview .game-preview-lazy-board {
+  border-radius: var(--g-radius-overlay) var(--g-radius-overlay) 0 0 !important;
+}
+
+/* Profile stat tiles (Blitz, Rapid…): Fluent's lighter card hover, not chess.com's darkening. */
+html[data-gambit-theme="fluent"] .overview-stats-item-component:hover {
+  background-color: var(--g-card-hover) !important;
+}
+
+/* ── Dialogs ────────────────────────────────────────────────────────── */
+html[data-gambit-theme="fluent"] :is(.cc-modal-component, [class*="cc-modal-component_"]) {
+  --modalBorderRadius: var(--g-radius-overlay);
+  background: var(--g-flyout) !important;
+  color: var(--g-text-1);
+  border-radius: var(--g-radius-overlay) !important;
+  box-shadow: 0 0 0 1px var(--g-flyout-stroke), var(--g-shadow-dialog) !important;
+  font-family: var(--g-font-text);
+}
+html[data-gambit-theme="fluent"] :is(.cc-modal-header-component, [class*="cc-modal-header-component_"]) {
+  font-family: var(--g-font-display);
+  font-weight: 600;
+  border-top-left-radius: var(--g-radius-overlay) !important;
+  border-top-right-radius: var(--g-radius-overlay) !important;
+}
+
+/* chess.com's 10px radius is mostly for controls (4px here); these dialogs and cards use it
+   too, and some set it on themselves, so they get the overlay radius explicitly. */
+html[data-gambit-theme="fluent"] :is(.cc-modal-dialog, [class*="cc-modal-dialog_"]),
+html[data-gambit-theme="fluent"] :is(.cc-confirmation-modal-modal, [class*="cc-confirmation-modal-modal_"]),
+html[data-gambit-theme="fluent"] .feed-report-modal-modal,
+html[data-gambit-theme="fluent"] .get-app-modal-dialog,
+html[data-gambit-theme="fluent"] .turnstile-modal,
+html[data-gambit-theme="fluent"] .stats-advanced-component,
+html[data-gambit-theme="fluent"] .award-card-tile-art,
+html[data-gambit-theme="fluent"] .award-card-tile-image,
+html[data-gambit-theme="fluent"] .upgrade-banner-has-slot,
+html[data-gambit-theme="fluent"] .upgrade-banner-has-slot::before {
+  --modalBorderRadius: var(--g-radius-overlay) !important;
+  border-radius: var(--g-radius-overlay) !important;
+}
+
+/* Count badges stay round, like WinUI's InfoBadge. */
+html[data-gambit-theme="fluent"] :is(.cc-notification-badge-component, [class*="cc-notification-badge-component_"]) {
+  --borderRadius: 999px !important;
+}
+
+/* ── Tooltips ───────────────────────────────────────────────────────── */
+/* The tooltip component is an invisible box laid exactly over the element the
+   tooltip belongs to; only its colors are set there. The bubble is the "inner"
+   part. (Styling the component itself put a shadow around every button while
+   its tooltip showed.) */
+html[data-gambit-theme="fluent"] :is(.cc-tooltip-component, [class*="cc-tooltip-component_"]) {
+  --cc-tooltip-background: var(--g-flyout);
+  --cc-tooltip-text-color: var(--g-text-1);
+  --tooltipBackground: var(--g-flyout);
+  --tooltipTextColor: var(--g-text-1);
+}
+html[data-gambit-theme="fluent"] :is(.cc-tooltip-inner, [class*="cc-tooltip-inner_"]) {
+  border-radius: var(--g-radius-control) !important;
+  box-shadow: 0 0 0 1px var(--g-flyout-stroke), var(--g-shadow-tooltip);
+  font-family: var(--g-font-text);
+  font-weight: 400;
+}
+
+/* ── Alerts and badges ──────────────────────────────────────────────── */
+html[data-gambit-theme="fluent"] :is(.cc-inline-alert-component, [class*="cc-inline-alert-component_"]) {
+  border-radius: var(--g-radius-control) !important;
+  box-shadow: 0 0 0 1px var(--g-card-stroke);
+}
+html[data-gambit-theme="fluent"] :is(.cc-new-badge-component, [class*="cc-new-badge-component_"]) {
+  background: var(--gambit-accent) !important;
+  color: var(--gambit-on-accent) !important;
+  border-radius: 999px;
+}
+html[data-gambit-theme="fluent"] :is(.cc-skeleton-component, [class*="cc-skeleton-component_"]) {
+  background: var(--g-subtle-hover) !important;
+}
+
+/* ── Text chess.com hardcodes white ──────────────────────────────────
+   chess.com's board pages stay dark even in its light mode, so it colors
+   some text plain white. On Gambit's light theme that text would vanish;
+   make it follow the theme. (White text on badges and images stays white.) */
+html[data-gambit-theme="fluent"] :is(.cc-page-header-title, [class*="cc-page-header-title_"]),
+html[data-gambit-theme="fluent"] :is(.cc-user-username-white, [class*="cc-user-username-white_"]),
+html[data-gambit-theme="fluent"] .user-username-white,
+html[data-gambit-theme="fluent"] .user-username-white:hover {
+  color: var(--g-text-1) !important;
+}
+html[data-gambit-theme="fluent"] :is(.cc-user-rating-white, [class*="cc-user-rating-white_"]),
+html[data-gambit-theme="fluent"] .user-tagline-rating.user-tagline-white,
+html[data-gambit-theme="fluent"] .rating-score-rating,
+html[data-gambit-theme="fluent"] .navigation-footer-page-link {
+  color: var(--g-text-2) !important;
+}
+
+/* ── Move list: the current move as an accent chip ──────────────────── */
+html[data-gambit-theme="fluent"] .node-highlight-content.selected {
+  background-color: var(--gambit-accent) !important;
+  color: var(--gambit-on-accent) !important;
+  border-radius: var(--g-radius-control) !important;
+  box-shadow: none !important;
+}
+html[data-gambit-theme="fluent"] .node-highlight-content.selected .icon-font-chess,
+html[data-gambit-theme="fluent"] .node-highlight-content.selected [class*="figurine"] {
+  color: var(--gambit-on-accent) !important;
+}
+html[data-gambit-theme="fluent"] .node-highlight-content:not(.selected):hover {
+  background-color: var(--g-subtle-hover) !important;
+  border-radius: var(--g-radius-control);
+}
+html[data-gambit-theme="fluent"] .navigation-footer-page-link:hover {
+  color: var(--g-text-1) !important;
+}
+
+/* ── Charts (rating graphs and sparklines) in the accent color ──────── */
+html[data-gambit-theme="fluent"] .highcharts-graph {
+  stroke: var(--gambit-accent-text) !important;
+}
+html[data-gambit-theme="fluent"] .highcharts-area {
+  fill: var(--gambit-accent-subtle) !important;
+}
+html[data-gambit-theme="fluent"] .highcharts-background {
+  fill: transparent !important;
+}
+html[data-gambit-theme="fluent"] .highcharts-grid-line {
+  stroke: var(--g-divider) !important;
+}
+html[data-gambit-theme="fluent"] .highcharts-axis-labels text,
+html[data-gambit-theme="fluent"] .highcharts-legend-item text {
+  fill: var(--g-text-2) !important;
+  font-family: var(--g-font-text) !important;
+}
+
+/* ── Pagination and page headers ────────────────────────────────────── */
+html[data-gambit-theme="fluent"] :is(.cc-page-header-component, [class*="cc-page-header-component_"]) {
+  font-family: var(--g-font-display);
+}
+html[data-gambit-theme="fluent"] :is(.cc-pagination-component, [class*="cc-pagination-component_"]) {
+  font-family: var(--g-font-text);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   5. Fonts
+   chess.com's bold display face ("Chess Sans") is redefined to point at
+   Segoe UI Variable, installed with Windows 11, so every heading and bold
+   label switches over without listing each one.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: "Chess Sans";
+  font-weight: 700;
+  font-style: normal;
+  src: local("Segoe UI Variable Display Semibold"), local("Segoe UI Semibold");
+}
+@font-face {
+  font-family: "Chess Sans";
+  font-weight: 800;
+  font-style: normal;
+  src: local("Segoe UI Variable Display Semibold"), local("Segoe UI Semibold");
+}

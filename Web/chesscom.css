@@ -1,0 +1,102 @@
+/*
+  Gambit's adjustments to the chess.com page.
+
+  Gambit sets these attributes on <html> from its settings:
+    data-gambit-nav="hidden"   Settings > chess.com page > Hide chess.com's menu
+    data-gambit-ads="hidden"   Settings > Ad blocking > Block ads
+
+  In a Debug build, saving this file updates the open page immediately.
+*/
+
+/* ── Smooth scrolling ─────────────────────────────────────────────────
+   Wheel scrolling is smoothed by WebView2 (--enable-smooth-scrolling);
+   this animates jumps too: anchor links, "back to top", and the like. */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ── chess.com's own menu ─────────────────────────────────────────────
+   Gambit's sidebar replaces it. Desktop pages put the menu in
+   .board-layout-nav (board pages) or .base-sidebar (everything else);
+   narrow windows such as the mini player use the #mobile-toolbar bar. */
+html[data-gambit-nav="hidden"] #sidebar-main-menu,
+html[data-gambit-nav="hidden"] .board-layout-nav,
+html[data-gambit-nav="hidden"] .base-sidebar,
+html[data-gambit-nav="hidden"] #mobile-toolbar {
+  display: none !important;
+}
+
+/* Give the freed space back. chess.com sizes its layout from these
+   variables (its own theatre mode uses the same trick), so the board
+   grows and the page centers itself. */
+html[data-gambit-nav="hidden"],
+html[data-gambit-nav="hidden"] body,
+html[data-gambit-nav="hidden"] body:not(.nav-collapsed) {
+  --navWidth: 0rem !important;
+  --horizontalNavHeight: 0rem !important;
+}
+
+/* Board pages: keep one gutter on the left to match the one on the right. */
+@media (min-width: 60em) {
+  html[data-gambit-nav="hidden"] body.board-layout {
+    padding-left: var(--gutter) !important;
+  }
+
+  /* chess.com reserves an evaluation-bar column left of the board even when
+     no bar is showing (live games), which pushes the board right. Collapse it
+     while it's empty; it comes back as soon as an evaluation bar appears.
+     Gambit's script sets data-gambit-noeval while the column is empty. (Not a
+     :has(#evaluation:empty) selector: on review pages, where the bar changes
+     with every move, that restyled the whole page each time and halved the
+     frame rate.) */
+  html[data-gambit-nav="hidden"][data-gambit-noeval] body.with-evaluation {
+    --evalWidth: 0rem !important;
+    --gutterLeftOfBoard: 0rem !important;
+    --evalAndGutter: 0rem !important;
+  }
+  html[data-gambit-nav="hidden"][data-gambit-noeval] body.with-evaluation #board-layout-evaluation {
+    display: none !important;
+  }
+}
+
+/* ── Rounded top-left corner ──────────────────────────────────────────
+   Gambit's content area has an 8px rounded corner, but WebView2 can't be
+   clipped from the app. So the page draws its own background with the
+   corner cut out: html and body go transparent and html::before repaints
+   chess.com's background (copied into --gambit-bg-* by Gambit's script)
+   with the corner rounded. Off in full screen and the mini player. */
+html[data-gambit-corner] {
+  background: transparent !important;
+}
+html[data-gambit-corner] body {
+  background: transparent !important;
+}
+/* chess.com fades its page background in (a 0.3s transition on body). Under the
+   cut-out corner that fade shows as a brown patch while each page loads, and the
+   script would copy a half-faded color, so the background changes instantly. */
+html body {
+  transition: none !important;
+}
+html[data-gambit-corner]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-top-left-radius: var(--gambit-corner, 8px);
+  background-color: var(--gambit-bg-color, transparent);
+  background-image: var(--gambit-bg-image, none);
+  background-size: var(--gambit-bg-size, auto);
+  background-position: var(--gambit-bg-position, 0 0);
+  background-repeat: var(--gambit-bg-repeat, repeat);
+}
+
+/* ── Ads ──────────────────────────────────────────────────────────────
+   With ads blocked the ad column is empty; drop it so the board layout
+   stays centered. */
+html[data-gambit-ads="hidden"] body {
+  --adWidth: 0rem !important;
+}
+html[data-gambit-ads="hidden"] .board-layout-ad {
+  display: none !important;
+}
