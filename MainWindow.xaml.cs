@@ -123,13 +123,13 @@ public sealed partial class MainWindow : Window
         {
             _mainActive = e.WindowActivationState != WindowActivationState.Deactivated;
             // After WinUI's own handling of the same event, so our title bar states win.
-            DispatcherQueue.TryEnqueue(UpdateActiveLook);
+            Post(UpdateActiveLook);
         };
         RootGrid.ActualThemeChanged += (_, _) => OnThemeChanged();   // Windows' own theme, while Gambit follows it
         RootGrid.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnPointerPressed), true);
         AppWindow.Changed += OnAppWindowChanged;
         AppWindow.Closing += OnClosing;
-        Settings.Changed += name => DispatcherQueue.TryEnqueue(() => OnSettingChanged(name));
+        Settings.Changed += name => Post(() => OnSettingChanged(name));
 
         if (App.Instance?.Alerts is { } alerts)
         {
@@ -963,7 +963,7 @@ public sealed partial class MainWindow : Window
             Nav.IsPaneOpen = true;
             _closePaneAfterSearch = true;
         }
-        DispatcherQueue.TryEnqueue(() => PlayerSearch.Focus(FocusState.Keyboard));
+        Post(() => PlayerSearch.Focus(FocusState.Keyboard));
     }
 
     private bool _closePaneAfterSearch;
@@ -1625,7 +1625,7 @@ public sealed partial class MainWindow : Window
     private void UpdateCaptionButtons()
     {
         var dark = BarColor is { } barColor ? IsDark(barColor) : RootGrid.ActualTheme == ElementTheme.Dark;
-        var bar = AppWindow.TitleBar;
+        if (AppWindow?.TitleBar is not { } bar) return;   // the window has closed
         bar.ButtonBackgroundColor = Colors.Transparent;
         bar.ButtonInactiveBackgroundColor = Colors.Transparent;
         bar.ButtonForegroundColor = dark ? Colors.White : Colors.Black;
@@ -1675,7 +1675,7 @@ public sealed partial class MainWindow : Window
                 if (name == "FluentSiteTheme")
                 {
                     RenewPageBackground();
-                    DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, SamplePageTop);   // after the restyle
+                    Post(SamplePageTop, Microsoft.UI.Dispatching.DispatcherQueuePriority.Low);   // after the restyle
                 }
                 break;
             case "UseUBlockLite": _ = ApplyUBlockAsync(); break;
@@ -1700,12 +1700,34 @@ public sealed partial class MainWindow : Window
         if (_controller is not null) _controller.DefaultBackgroundColor = Colors.Black;
         else if (Web.CoreWebView2 is not null) Web.DefaultBackgroundColor = Colors.Black;
         else return;
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        Post(() =>
         {
             if (_controller is not null) _controller.DefaultBackgroundColor = Colors.Transparent;
             else Web.DefaultBackgroundColor = Colors.Transparent;
-        });
+        }, Microsoft.UI.Dispatching.DispatcherQueuePriority.Low);
     }
+
+    private bool _closed;
+
+    /// <summary>
+    /// Queues work for the UI thread. It's skipped once the window has closed (the window
+    /// deactivates as it closes, and work queued then would find it gone), and an error in it is
+    /// logged: queued work bypasses Application.UnhandledException, so an exception there would
+    /// end the app.
+    /// </summary>
+    private void Post(Action action, Microsoft.UI.Dispatching.DispatcherQueuePriority priority = Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal) =>
+        DispatcherQueue.TryEnqueue(priority, () =>
+        {
+            if (_closed) return;
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Queued UI work failed", ex);
+            }
+        });
 
     private void OnDailyWaitingChanged(IReadOnlyList<DailyGame> waiting)
     {
@@ -1981,6 +2003,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        _closed = true;
         _tray?.Dispose();
         _tray = null;
         App.Instance?.Alerts?.Dispose();

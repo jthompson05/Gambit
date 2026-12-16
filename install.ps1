@@ -24,7 +24,7 @@ Copy-Item "$publish\*" $dest -Recurse -Force
 # in %LOCALAPPDATA%\Gambit stay; delete that folder too to remove everything.
 Get-Process Gambit -ErrorAction SilentlyContinue | Stop-Process -Force
 Remove-Item (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Gambit.lnk') -ErrorAction SilentlyContinue
-Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Gambit' -Recurse -ErrorAction SilentlyContinue
+Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F1C3B2E-8A4D-4C7B-9E21-5D0A7F3C9B64}_is1' -Recurse -ErrorAction SilentlyContinue
 Start-Process cmd -ArgumentList '/c timeout /t 2 >nul & rmdir /s /q "%LOCALAPPDATA%\Programs\Gambit"' -WindowStyle Hidden
 '@ | Set-Content (Join-Path $dest "Uninstall.ps1") -Encoding UTF8
 "installed to $dest"
@@ -37,9 +37,12 @@ $lnk.Description = "Unofficial Chess.com desktop app"; $lnk.Save()
 "Start menu shortcut created"
 
 # 5. Settings > Apps entry (this user only)
-$key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Gambit"
+# The same entry the setup program (installer\Gambit.iss) makes, so Gambit is listed once
+# whichever way it was installed. Older versions of this script used the key "Gambit".
+Remove-Item "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Gambit" -Recurse -ErrorAction SilentlyContinue
+$key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F1C3B2E-8A4D-4C7B-9E21-5D0A7F3C9B64}_is1"
 New-Item -Path $key -Force | Out-Null
-$version = (Get-Item (Join-Path $dest "Gambit.exe")).VersionInfo.ProductVersion
+$version = (Get-Item (Join-Path $dest "Gambit.exe")).VersionInfo.ProductVersion.Split('+')[0]
 Set-ItemProperty $key -Name DisplayName -Value "Gambit"
 Set-ItemProperty $key -Name DisplayVersion -Value $version
 Set-ItemProperty $key -Name Publisher -Value "Gambit (unofficial Chess.com app)"
